@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
-    "test:e2e": "node --test e2e/*.test.mjs"
+    "test:e2e": "node --test e2e/*.test.mjs",
+    "build:showcase": "tsc --noEmit && vite build --mode showcase"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "5.3.1",

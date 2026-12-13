@@ -225,3 +225,17 @@ code { display: block; font-size: 12px; color: var(--ink) }
   .logo { gap: 6px; font-size: 17px }
   .filter { max-width: 47% }
 }
+.reset { margin: 0 24px 0 auto; color: var(--teal); font-size: 13px; padding: 8px; border-radius: 6px }
+.reset:hover { background: #08796e12 }
+@media (max-width: 800px) {
+  .reset { color: #8ef4d7; margin-right: 12px; font-size: 12px }
+}
+@media (max-width: 480px) {
+  .reset { font-size: 11px; margin-right: 6px; padding-inline: 2px }
+  header:has(.reset) .identity > span:nth-child(2) { font-size: 0 }
+  header:has(.reset) .identity strong { font-size: 11px }
+}
+@media (max-width: 359px) {
+  header:has(.reset) .identity svg { display: none }
+  .reset { font-size: 10px }
+}

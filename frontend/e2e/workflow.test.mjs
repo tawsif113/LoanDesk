@@ -6,17 +6,23 @@ test('a returned application can reach a final manager decision', async t => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
   t.after(() => browser.close())
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
-  page.setDefaultTimeout(10000)
+  page.setDefaultTimeout(30000)
   const button = name => page.getByRole('button', { name, exact: true })
   const click = name => button(name).click()
   const visible = text => page.getByText(text, { exact: true }).first().waitFor()
   const applicant = 'Demo ' + crypto.randomUUID().slice(0, 8)
   let submissions = 0
+  const paths = []
   page.on('request', req => {
-    if (req.method() === 'POST' && req.url().endsWith('/api/applications')) submissions++
+    if (req.method() !== 'POST') return
+    if (req.url().endsWith('/api/applications')) submissions++
+    if (req.url().endsWith('/api/showcase')) {
+      paths.push(req.postDataJSON())
+      if (paths.at(-1).steps.length === 0) submissions++
+    }
   })
 
-  await page.goto('http://127.0.0.1:5173')
+  await page.goto(process.env.LOANDESK_URL || 'http://127.0.0.1:5173')
   await click('New application')
   await page.getByLabel('Applicant name').fill(applicant)
   await page.getByLabel('Loan purpose').fill('Equipment')
@@ -49,4 +55,18 @@ test('a returned application can reach a final manager decision', async t => {
   await page.getByText(applicant).click()
   await visible('Signed off')
   assert.equal(await page.locator('dialog li').count(), 6)
+  if (await button('Reset demo').count()) {
+    assert.equal(paths.length, 6)
+    assert.ok(!JSON.stringify(paths).includes(applicant))
+    assert.ok(!JSON.stringify(paths).includes('Signed off'))
+    await click('Close')
+    const second = await browser.newPage()
+    await second.goto(page.url())
+    await second.getByText('Adnan Karim').waitFor()
+    assert.equal(await second.getByText(applicant).count(), 0)
+    page.once('dialog', dialog => dialog.accept())
+    await click('Reset demo')
+    await page.getByText('Adnan Karim').waitFor()
+    assert.equal(await page.getByText(applicant).count(), 0)
+  }
 })

@@ -11,6 +11,14 @@ import { amount, initials, matches, roles, stages, type Loan, type Queue, type R
 import '@fontsource-variable/dm-sans'
 import './styles.css'
 
+const showcase = import.meta.env.MODE === 'showcase'
+
+function reset() {
+  if (window.confirm('Restore the 12 sample cases and clear your changes in this tab?')) {
+    void import('./showcase').then(module => module.resetShowcase())
+  }
+}
+
 const nav = [
   ['all', 'Applications', SquareKanban], ['mine', 'My tasks', Inbox],
   ['closed', 'Decisions', ListChecks], ['workflow', 'Workflow', GitFork],
@@ -44,7 +52,10 @@ function Workspace() {
       if (version === revision.current) setLoading(false)
     }
   }
-  useEffect(() => { void reload() }, [])
+  useEffect(() => {
+    void reload()
+    if (showcase) void fetch('/api/showcase').catch(() => {})
+  }, [])
 
   function navigate(next: typeof queue, status: Stage | '' = '') {
     setQueue(next)
@@ -69,13 +80,15 @@ function Workspace() {
       </nav>
       <div className="sandbox">
         <Box/><strong>Demo workspace</strong>
-        <p>Switch roles to move a sample application through review.</p>
+        <p>{showcase ? 'Switch roles to try each step. Changes stay in this tab until you close or reset it.' :
+          'Switch roles to move a sample application through review.'}</p>
         <a href="https://github.com/tawsif113/LoanDesk#try-the-workflow" target="_blank" rel="noreferrer">Demo guide <ArrowUpRight/></a>
       </div>
     </aside>
     <main>
       <header>
         <div className="crumb"><WalletCards/> Loan origination <ChevronRight/> <strong>{title}</strong></div>
+        {showcase && <button className="reset" onClick={reset}>Reset demo</button>}
         <label className="identity"><span className="avatar">{initials(roles[role])}</span>
           <span>Demo role<strong>{roles[role]}</strong></span><ChevronDown/>
           <select aria-label="Demo role" value={role} onChange={e => { setRole(e.target.value as Role); setStage('') }}>

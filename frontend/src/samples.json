@@ -1,0 +1,296 @@
+[
+  {
+    "id": 1012,
+    "applicant": "Adnan Karim",
+    "purpose": "Business expansion",
+    "amount": 1250000,
+    "months": 48,
+    "events": [
+      {
+        "actor": "officer",
+        "action": "SUBMIT",
+        "note": "Application submitted for verification.",
+        "nextStage": "verify"
+      },
+      {
+        "actor": "analyst",
+        "action": "RETURN",
+        "note": "Please supply the missing bank statement for October.",
+        "nextStage": "correct"
+      },
+      {
+        "actor": "officer",
+        "action": "RESUBMIT",
+        "note": "October statement added to the sample file.",
+        "nextStage": "verify"
+      },
+      {
+        "actor": "analyst",
+        "action": "VERIFY",
+        "note": "Identity and income documents checked. File is complete.",
+        "nextStage": "review"
+      }
+    ]
+  },
+  {
+    "id": 1011,
+    "applicant": "Maliha Ahmed",
+    "purpose": "Home improvement",
+    "amount": 240000,
+    "months": 18,
+    "events": [
+      {
+        "actor": "officer",
+        "action": "SUBMIT",
+        "note": "Application submitted for verification.",
+        "nextStage": "verify"
+      }
+    ]
+  },
+  {
+    "id": 1010,
+    "applicant": "Imran Hasan",
+    "purpose": "Working capital",
+    "amount": 650000,
+    "months": 36,
+    "events": [
+      {
+        "actor": "officer",
+        "action": "SUBMIT",
+        "note": "Application submitted for verification.",
+        "nextStage": "verify"
+      },
+      {
+        "actor": "analyst",
+        "action": "VERIFY",
+        "note": "Identity and income documents checked. File is complete.",
+        "nextStage": "review"
+      }
+    ]
+  },
+  {
+    "id": 1009,
+    "applicant": "Farah Rahman",
+    "purpose": "Education",
+    "amount": 320000,
+    "months": 24,
+    "events": [
+      {
+        "actor": "officer",
+        "action": "SUBMIT",
+        "note": "Application submitted for verification.",
+        "nextStage": "verify"
+      },
+      {
+        "actor": "analyst",
+        "action": "RETURN",
+        "note": "Please supply the missing bank statement for October.",
+        "nextStage": "correct"
+      }
+    ]
+  },
+  {
+    "id": 1008,
+    "applicant": "Arman Chowdhury",
+    "purpose": "Vehicle purchase",
+    "amount": 850000,
+    "months": 48,
+    "events": [
+      {
+        "actor": "officer",
+        "action": "SUBMIT",
+        "note": "Application submitted for verification.",
+        "nextStage": "verify"
+      },
+      {
+        "actor": "analyst",
+        "action": "VERIFY",
+        "note": "Identity and income documents checked. File is complete.",
+        "nextStage": "review"
+      },
+      {
+        "actor": "checker",
+        "action": "APPROVE",
+        "note": "Checked the proposed amount and term. Approved at this level.",
+        "nextStage": "authorize"
+      }
+    ]
+  },
+  {
+    "id": 1007,
+    "applicant": "Nusrat Jahan",
+    "purpose": "Home renovation",
+    "amount": 375000,
+    "months": 36,
+    "events": [
+      {
+        "actor": "officer",
+        "action": "SUBMIT",
+        "note": "Application submitted for verification.",
+        "nextStage": "verify"
+      },
+      {
+        "actor": "analyst",
+        "action": "VERIFY",
+        "note": "Identity and income documents checked. File is complete.",
+        "nextStage": "review"
+      },
+      {
+        "actor": "checker",
+        "action": "APPROVE",
+        "note": "Checked the proposed amount and term. Approved at this level.",
+        "nextStage": "approved"
+      }
+    ]
+  },
+  {
+    "id": 1006,
+    "applicant": "Rehan Kabir",
+    "purpose": "Working capital",
+    "amount": 500000,
+    "months": 24,
+    "events": [
+      {
+        "actor": "officer",
+        "action": "SUBMIT",
+        "note": "Application submitted for verification.",
+        "nextStage": "verify"
+      },
+      {
+        "actor": "analyst",
+        "action": "VERIFY",
+        "note": "Identity and income documents checked. File is complete.",
+        "nextStage": "review"
+      }
+    ]
+  },
+  {
+    "id": 1005,
+    "applicant": "Sadia Ahmed",
+    "purpose": "Education",
+    "amount": 280000,
+    "months": 18,
+    "events": [
+      {
+        "actor": "officer",
+        "action": "SUBMIT",
+        "note": "Application submitted for verification.",
+        "nextStage": "verify"
+      }
+    ]
+  },
+  {
+    "id": 1004,
+    "applicant": "Tanvir Hossain",
+    "purpose": "Equipment purchase",
+    "amount": 710000,
+    "months": 36,
+    "events": [
+      {
+        "actor": "officer",
+        "action": "SUBMIT",
+        "note": "Application submitted for verification.",
+        "nextStage": "verify"
+      },
+      {
+        "actor": "analyst",
+        "action": "VERIFY",
+        "note": "Identity and income documents checked. File is complete.",
+        "nextStage": "review"
+      },
+      {
+        "actor": "checker",
+        "action": "APPROVE",
+        "note": "Checked the proposed amount and term. Approved at this level.",
+        "nextStage": "authorize"
+      }
+    ]
+  },
+  {
+    "id": 1003,
+    "applicant": "Sara Khan",
+    "purpose": "Personal loan",
+    "amount": 175000,
+    "months": 24,
+    "events": [
+      {
+        "actor": "officer",
+        "action": "SUBMIT",
+        "note": "Application submitted for verification.",
+        "nextStage": "verify"
+      },
+      {
+        "actor": "analyst",
+        "action": "VERIFY",
+        "note": "Identity and income documents checked. File is complete.",
+        "nextStage": "review"
+      },
+      {
+        "actor": "checker",
+        "action": "DECLINE",
+        "note": "The requested term is outside the sample product criteria.",
+        "nextStage": "declined"
+      }
+    ]
+  },
+  {
+    "id": 1002,
+    "applicant": "Rafi Islam",
+    "purpose": "Business expansion",
+    "amount": 920000,
+    "months": 48,
+    "events": [
+      {
+        "actor": "officer",
+        "action": "SUBMIT",
+        "note": "Application submitted for verification.",
+        "nextStage": "verify"
+      },
+      {
+        "actor": "analyst",
+        "action": "VERIFY",
+        "note": "Identity and income documents checked. File is complete.",
+        "nextStage": "review"
+      },
+      {
+        "actor": "checker",
+        "action": "APPROVE",
+        "note": "Checked the proposed amount and term. Approved at this level.",
+        "nextStage": "authorize"
+      },
+      {
+        "actor": "manager",
+        "action": "APPROVE",
+        "note": "Checked the proposed amount and term. Approved at this level.",
+        "nextStage": "approved"
+      }
+    ]
+  },
+  {
+    "id": 1001,
+    "applicant": "Ayesha Karim",
+    "purpose": "Home renovation",
+    "amount": 450000,
+    "months": 36,
+    "events": [
+      {
+        "actor": "officer",
+        "action": "SUBMIT",
+        "note": "Application submitted for verification.",
+        "nextStage": "verify"
+      },
+      {
+        "actor": "analyst",
+        "action": "VERIFY",
+        "note": "Identity and income documents checked. File is complete.",
+        "nextStage": "review"
+      },
+      {
+        "actor": "checker",
+        "action": "APPROVE",
+        "note": "Checked the proposed amount and term. Approved at this level.",
+        "nextStage": "approved"
+      }
+    ]
+  }
+]

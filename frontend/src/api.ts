@@ -1,6 +1,9 @@
 import type { Role } from './model'
 
 export async function api<T>(path = '', post?: { role: Role, body: object }): Promise<T> {
+  if (import.meta.env.MODE === 'showcase') {
+    return (await import('./showcase')).showcase(path, post) as Promise<T>
+  }
   const response = await fetch('/api/applications' + path, post && {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Demo-Role': post.role },

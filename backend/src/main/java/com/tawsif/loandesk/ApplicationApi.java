@@ -2,7 +2,7 @@ package com.tawsif.loandesk;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
-import org.springframework.http.HttpStatus;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
+@Profile("!showcase")
 @RequestMapping("/api/applications")
 public class ApplicationApi {
     public record Submission(

@@ -3,6 +3,8 @@ import { ArrowRight, Check, CircleCheck, History, RefreshCw, UserRound, X } from
 import { api } from './api'
 import { actions, amount, options, owner, roles, stages, time, type Action, type Detail, type Role } from './model'
 
+const showcase = import.meta.env.MODE === 'showcase'
+
 type Props = {
   selected: number | 'new'
   role: Role
@@ -84,12 +86,12 @@ export function CaseDialog({ selected, role, switchRole, onClose, onSubmit }: Pr
       </div>
       <div className="inner">
         <h2 id="case-title">{loan ? loan.applicant : create ? 'New application' : 'Application details'}</h2>
-        {busy && <p role="status">Updating…</p>}
+        {busy && <p role="status">{showcase ? 'Running the workflow… The first decision can take a few seconds.' : 'Updating…'}</p>}
         {error && <div className="error" role="alert">{error}
           {!create && <button className="outline" onClick={() => load(loan?.id ?? Number(selected))}>Refresh case</button>}
         </div>}
         {create && <>
-          <p>Use fictional details only. This is a local demo.</p>
+          <p>Use fictional details only. {showcase ? 'Changes stay in this tab.' : 'This is a local demo.'}</p>
           <form onSubmit={submit}>
             <label>Applicant name<input required maxLength={80} pattern=".*\S.*" name="applicant" placeholder="Full name"/></label>
             <label>Loan purpose<input required maxLength={120} pattern=".*\S.*" name="purpose" placeholder="e.g. Equipment purchase"/></label>
@@ -137,9 +139,11 @@ export function CaseDialog({ selected, role, switchRole, onClose, onSubmit }: Pr
           </ol>
           <details>
             <summary>Flowable process details</summary>
-            <p>Business key <code>LD-{loan.id}</code></p>
-            <p>Process instance <code>{loan.processId}</code></p>
-            <p>Active task <code>{loan.taskId ?? 'Completed'}</code></p>
+            {showcase ? <p>Each change replays the case in a temporary Flowable process. The IDs below describe the latest run.</p>
+              : <p>Business key <code>LD-{loan.id}</code></p>}
+            {loan.processId ? <p>Process instance <code>{loan.processId}</code></p> :
+              <p>Take an action to start a run for this sample.</p>}
+            {loan.processId && <p>Active task <code>{loan.taskId ?? 'Completed'}</code></p>}
           </details>
         </>}
       </div>

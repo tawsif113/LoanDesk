@@ -1,0 +1,15 @@
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /app
+COPY pom.xml ./
+COPY src ./src
+RUN mvn -B -DskipTests package
+
+FROM eclipse-temurin:21-jre-jammy AS runtime
+FROM postgres:17-bookworm
+COPY --from=runtime /opt/java/openjdk /opt/java/openjdk
+WORKDIR /app
+COPY --from=build /app/target/loandesk.jar app.jar
+COPY showcase.sh ./
+USER postgres
+EXPOSE 80
+ENTRYPOINT ["/bin/bash", "/app/showcase.sh"]
