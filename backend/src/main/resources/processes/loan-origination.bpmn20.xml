@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+    xmlns:flowable="http://flowable.org/bpmn" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+    xmlns:di="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="https://github.com/tawsif113/LoanDesk">
+  <process id="loanOrigination" name="Loan origination" isExecutable="true">
+    <startEvent id="submitted" name="Received"/>
+    <userTask id="verify" name="Check documents" flowable:assignee="analyst"/>
+    <exclusiveGateway id="documents" name="Complete?"/>
+    <userTask id="correct" name="Supply corrections" flowable:assignee="officer"/>
+    <userTask id="review" name="Review application" flowable:assignee="checker"/>
+    <exclusiveGateway id="result" name="Decision"/>
+    <userTask id="authorize" name="Senior approval" flowable:assignee="manager"/>
+    <exclusiveGateway id="senior" name="Final decision"/>
+    <endEvent id="approved" name="Approved"/>
+    <endEvent id="declined" name="Declined"/>
+
+    <sequenceFlow id="submitted_verify" sourceRef="submitted" targetRef="verify"/>
+    <sequenceFlow id="verify_documents" sourceRef="verify" targetRef="documents"/>
+    <sequenceFlow id="documents_correct" sourceRef="documents" targetRef="correct" name="Return">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${decision == 'RETURN'}]]></conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="correct_verify" sourceRef="correct" targetRef="verify" name="Resubmit"/>
+    <sequenceFlow id="documents_review" sourceRef="documents" targetRef="review" name="Verified">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${decision == 'VERIFY'}]]></conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="review_result" sourceRef="review" targetRef="result"/>
+    <sequenceFlow id="result_authorize" sourceRef="result" targetRef="authorize" name="Above limit">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${decision == 'APPROVE' && amount > 500000}]]></conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="result_approved" sourceRef="result" targetRef="approved" name="Within limit">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${decision == 'APPROVE' && amount <= 500000}]]></conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="result_declined" sourceRef="result" targetRef="declined" name="Decline">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${decision == 'DECLINE'}]]></conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="authorize_senior" sourceRef="authorize" targetRef="senior"/>
+    <sequenceFlow id="senior_approved" sourceRef="senior" targetRef="approved" name="Approve">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${decision == 'APPROVE'}]]></conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="senior_declined" sourceRef="senior" targetRef="declined" name="Decline">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${decision == 'DECLINE'}]]></conditionExpression>
+    </sequenceFlow>
+  </process>
+  <bpmndi:BPMNDiagram id="loanDiagram">
+    <bpmndi:BPMNPlane id="loanPlane" bpmnElement="loanOrigination">
+      <bpmndi:BPMNShape id="shape_submitted" bpmnElement="submitted">
+        <dc:Bounds x="32" y="182" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_verify" bpmnElement="verify">
+        <dc:Bounds x="130" y="162" width="120" height="76"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_documents" bpmnElement="documents">
+        <dc:Bounds x="307" y="177" width="46" height="46"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_correct" bpmnElement="correct">
+        <dc:Bounds x="130" y="24" width="120" height="76"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_review" bpmnElement="review">
+        <dc:Bounds x="415" y="162" width="120" height="76"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_result" bpmnElement="result">
+        <dc:Bounds x="597" y="177" width="46" height="46"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_authorize" bpmnElement="authorize">
+        <dc:Bounds x="730" y="162" width="120" height="76"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_senior" bpmnElement="senior">
+        <dc:Bounds x="922" y="177" width="46" height="46"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_approved" bpmnElement="approved">
+        <dc:Bounds x="1072" y="182" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_declined" bpmnElement="declined">
+        <dc:Bounds x="772" y="332" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge_submitted_verify" bpmnElement="submitted_verify">
+        <di:waypoint x="68" y="200"/>
+        <di:waypoint x="130" y="200"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_verify_documents" bpmnElement="verify_documents">
+        <di:waypoint x="250" y="200"/>
+        <di:waypoint x="307" y="200"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_documents_correct" bpmnElement="documents_correct">
+        <di:waypoint x="330" y="177"/>
+        <di:waypoint x="330" y="62"/>
+        <di:waypoint x="250" y="62"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_correct_verify" bpmnElement="correct_verify">
+        <di:waypoint x="190" y="100"/>
+        <di:waypoint x="190" y="162"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_documents_review" bpmnElement="documents_review">
+        <di:waypoint x="353" y="200"/>
+        <di:waypoint x="415" y="200"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_review_result" bpmnElement="review_result">
+        <di:waypoint x="535" y="200"/>
+        <di:waypoint x="597" y="200"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_result_authorize" bpmnElement="result_authorize">
+        <di:waypoint x="643" y="200"/>
+        <di:waypoint x="730" y="200"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_result_approved" bpmnElement="result_approved">
+        <di:waypoint x="620" y="177"/>
+        <di:waypoint x="620" y="62"/>
+        <di:waypoint x="1090" y="62"/>
+        <di:waypoint x="1090" y="182"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_result_declined" bpmnElement="result_declined">
+        <di:waypoint x="620" y="223"/>
+        <di:waypoint x="620" y="350"/>
+        <di:waypoint x="772" y="350"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_authorize_senior" bpmnElement="authorize_senior">
+        <di:waypoint x="850" y="200"/>
+        <di:waypoint x="922" y="200"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_senior_approved" bpmnElement="senior_approved">
+        <di:waypoint x="968" y="200"/>
+        <di:waypoint x="1072" y="200"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_senior_declined" bpmnElement="senior_declined">
+        <di:waypoint x="945" y="223"/>
+        <di:waypoint x="945" y="350"/>
+        <di:waypoint x="808" y="350"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>
