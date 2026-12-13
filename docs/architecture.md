@@ -4,6 +4,17 @@
 
 The workbench gives a loan officer, a document analyst, a credit reviewer and a branch manager a shared case record. The essential constraint is that one case can have only one active human task. An earlier screen may display a valid decision long after someone else has completed that task.
 
+## Public demo
+
+[LoanDesk on Vercel](https://loandesk-tawsif113.vercel.app/) separates each visitor’s sample cases from the persistent local API. The [Vercel configuration](../vercel.json) serves a Vite build and routes only API requests to the Java container. The [showcase profile](../backend/src/main/resources/application-showcase.properties) disables the shared CRUD endpoints and startup seeds. The browser starts from a snapshot of the 12 fictional cases.
+
+1. The [React adapter](../frontend/src/showcase.ts) stores the queue in session storage. Each tab can reload, run through decisions and reset without editing another visitor’s queue.
+2. The browser sends numeric loan terms and an ordered list of actor/action pairs to [ShowcaseApi](../backend/src/main/java/com/tawsif/loandesk/ShowcaseApi.java). It omits applicant names, purposes and notes.
+3. The endpoint calls the same loan service and Flowable process used by the full app. It returns the stage and temporary engine IDs, then Spring rolls back the transaction. The container uses an isolated PostgreSQL instance available only on loopback.
+4. Each command replays the selected application in a new transaction. A different container can serve the next step. Requests are limited to 24 steps to bound replay cost.
+
+This public mode illustrates routing. Because the sender controls the path, it cannot establish identity or provide a trustworthy audit log. Run the Compose version to explore persistent task identities, transaction isolation, retry handling and row locks. The remainder of this document describes that version.
+
 ## Component boundaries
 
 ```mermaid

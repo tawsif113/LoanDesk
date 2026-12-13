@@ -4,9 +4,17 @@
 
 What changes when a borrower requests one extra taka? At BDT 500,000 a credit reviewer can approve a case. At BDT 500,001 the same action creates a second task for a branch manager. Open both cases, switch roles and watch the workflow take different routes.
 
-[Portfolio walkthrough](https://tawsif-portfolio.flaro-tech.com/#loandesk) · [Architecture](docs/architecture.md) · [REST examples](docs/api.md) · [Executable BPMN](backend/src/main/resources/processes/loan-origination.bpmn20.xml) · [Tests](#tests)
+[**Try LoanDesk on Vercel**](https://loandesk-tawsif113.vercel.app/) · [Portfolio walkthrough](https://tawsif-portfolio.flaro-tech.com/#loandesk) · [Architecture](docs/architecture.md) · [REST examples](docs/api.md) · [Executable BPMN](backend/src/main/resources/processes/loan-origination.bpmn20.xml) · [Tests](#tests)
 
 ![LoanDesk workbench showing a searchable queue, stages and demo role selector](docs/workbench.jpg)
+
+## Live demo
+
+[Open a private demo workspace](https://loandesk-tawsif113.vercel.app/) and select **Adnan Karim**. Add a note, approve the request and switch to the branch manager for a final decision. Click **Reset demo** to start over. The first action can take a few seconds while the Java service starts.
+
+The public demo keeps applications in the current browser tab through reloads. Each action sends just the amount, term and sequence of roles and commands to the Spring Boot service. Flowable evaluates that path in a temporary PostgreSQL transaction. Names, purposes and notes stay in the tab. Use fictional data only.
+
+For persistent cases, stable process IDs, concurrent reviewers and the full REST API, use the Docker Compose setup below. See [how the two modes work](docs/architecture.md#public-demo).
 
 ## Quick start
 
@@ -27,9 +35,11 @@ Open **[LoanDesk on localhost](http://127.0.0.1:5173)** once the frontend starts
 | Java 21, Spring Boot 4, Flowable 8 | [127.0.0.1:8080/api/applications](http://127.0.0.1:8080/api/applications) | Validates commands, runs the BPMN process and returns case history |
 | PostgreSQL 17 | `127.0.0.1:5433` | Stores application data, engine tables and a separate test database |
 
-**Local demo only.** Use fictitious information. The role picker simulates four users. Anyone with access to the API can supply the role header. Document checks and corrections are represented by notes. No document uploads, identity checks, credit scoring, payments or disbursements take place. The threshold is an illustrative rule.
+**Demo use only.** Use fictitious information. The role picker simulates four users. Anyone with access to the API can supply the role header. Document checks and corrections are represented by notes. No document uploads, identity checks, credit scoring, payments or disbursements take place. The threshold is an illustrative rule.
 
 ## Try the workflow
+
+The steps below describe the persistent Compose version. The public demo uses the same decision paths and generates fresh engine IDs on each run.
 
 1. Open **Adnan Karim** in the seeded queue. An analyst returned this application for a missing statement. The timeline shows the officer’s response and the new verification.
 2. As **Credit reviewer**, add a note and approve. The case stays open because it exceeds the limit. Expand **Flowable process details** and compare the current task ID with the process instance ID.
@@ -85,6 +95,23 @@ npm run test:e2e
 ```
 
 The [browser test](frontend/e2e/workflow.test.mjs) creates one fictional case in the running demo, takes it through a return and both approval levels on mobile, then reopens the decision on desktop. The [Java tests](backend/src/test/java/com/tawsif/loandesk/LoanProcessTest.java) run the actual Flowable engine and PostgreSQL. They cover both sides of the limit, declines, permissions, stale tasks, retries, simultaneous submissions and decisions, HTTP validation and rollback.
+
+To exercise the deployed demo in Chromium, run the following from `frontend` after installing the browser. The test uses fictional data in a fresh tab and verifies that a second visitor cannot see it.
+
+```sh
+LOANDESK_URL=https://loandesk-tawsif113.vercel.app npm run test:e2e
+```
+
+## Deploy the showcase
+
+Deploy from the repository root. [vercel.json](vercel.json) selects the Vite build for the UI and [Dockerfile.vercel](backend/Dockerfile.vercel) for the Spring Boot service. API requests reach the backend on the same origin. The image starts a temporary PostgreSQL instance on loopback. No external database account or application secrets are required for this mode.
+
+To update the existing deployment using the Vercel CLI, sign in, select the team that owns the project and link the repository root to the existing project.
+
+```sh
+vercel link --project loandesk-tawsif113
+vercel deploy --prod
+```
 
 ## Develop locally
 
