@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  ArrowUpRight, Box, CheckCircle2, ChevronDown, ChevronRight, CircleDashed,
+  ArrowUpRight, Blocks, Activity, Box, CheckCircle2, ChevronDown, ChevronRight, CircleDashed,
   CircleX, Files, GitFork, Inbox, Layers3, ListChecks, Plus, RefreshCw, Search,
   SlidersHorizontal, SquareKanban, WalletCards,
 } from 'lucide-react'
@@ -11,10 +11,13 @@ import { amount, initials, matches, roles, stages, type Loan, type Queue, type R
 import '@fontsource-variable/dm-sans'
 import './styles.css'
 
+const Studio = lazy(() => import('./studio/Studio').then(m => ({ default: m.Studio })))
+type Page = Queue | 'workflow' | 'studio' | 'operations'
+const pageFromUrl = (): Page => location.hash === '#studio' ? 'studio' : location.hash === '#operations' ? 'operations' : 'all'
 const showcase = import.meta.env.MODE === 'showcase'
 
 function reset() {
-  if (window.confirm('Restore the 12 sample cases and clear your changes in this tab?')) {
+  if (window.confirm('Clear this tab’s models, drafts and runs and restore the 12 sample cases?')) {
     void import('./showcase').then(module => module.resetShowcase())
   }
 }
@@ -22,6 +25,7 @@ function reset() {
 const nav = [
   ['all', 'Applications', SquareKanban], ['mine', 'My tasks', Inbox],
   ['closed', 'Decisions', ListChecks], ['workflow', 'Workflow', GitFork],
+  ['studio', 'Studio', Blocks], ['operations', 'Operations', Activity],
 ] as const
 const stats = [
   ['all', 'Total applications', Files], ['open', 'In progress', CircleDashed],
@@ -31,7 +35,7 @@ const stats = [
 function Workspace() {
   const [loans, setLoans] = useState<Loan[]>([])
   const [role, setRole] = useState<Role>('checker')
-  const [queue, setQueue] = useState<Queue | 'workflow'>('all')
+  const [queue, setQueue] = useState<Page>(pageFromUrl)
   const [stage, setStage] = useState<Stage | ''>('')
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<number | 'new' | null>(null)
@@ -58,13 +62,21 @@ function Workspace() {
   }, [])
 
   function navigate(next: typeof queue, status: Stage | '' = '') {
+    const hash = next === 'studio' || next === 'operations' ? '#' + next : ''
+    if (location.hash !== hash) history.pushState(null,'',location.pathname+location.search+hash)
     setQueue(next)
     setStage(status)
     setQuery('')
   }
 
+  useEffect(() => {
+    const back = () => { setQueue(pageFromUrl()); setStage(''); setQuery('') }
+    window.addEventListener('popstate', back)
+    return () => window.removeEventListener('popstate', back)
+  }, [])
+  const studio = queue === 'studio' || queue === 'operations'
   const mine = loans.filter(l => matches(l, 'mine', role, '', '')).length
-  const visible = queue === 'workflow' ? [] : loans.filter(l => matches(l, queue, role, stage, query))
+  const visible = studio || queue === 'workflow' ? [] : loans.filter(l => matches(l, queue, role, stage, query))
   const title = queue === 'open' ? 'In progress' : nav.find(([key]) => key === queue)?.[1]
 
   return <>
@@ -82,7 +94,7 @@ function Workspace() {
         <Box/><strong>Demo workspace</strong>
         <p>{showcase ? 'Switch roles to try each step. Changes stay in this tab until you close or reset it.' :
           'Switch roles to move a sample application through review.'}</p>
-        <a href="https://github.com/tawsif113/LoanDesk#try-the-workflow" target="_blank" rel="noreferrer">Demo guide <ArrowUpRight/></a>
+        <a href={studio ? 'https://github.com/tawsif113/LoanDesk/blob/main/docs/studio.md' : 'https://github.com/tawsif113/LoanDesk#try-the-workflow'} target="_blank" rel="noreferrer">Demo guide <ArrowUpRight/></a>
       </div>
     </aside>
     <main>
@@ -97,7 +109,9 @@ function Workspace() {
         </label>
       </header>
       <div className="content">
-        {queue === 'workflow' ? <Workflow onBack={() => navigate('all')}/> : <>
+        {studio ? <Suspense fallback={<p>Opening studio…</p>}>
+          <Studio role={role} change={setRole} operations={queue === 'operations'} navigate={navigate}/>
+        </Suspense> : queue === 'workflow' ? <Workflow onBack={() => navigate('all')}/> : <>
           <div className="spread heading">
             <div>
               <h1>{queue === 'all' ? 'Loan applications' : title}</h1>
@@ -106,6 +120,7 @@ function Workspace() {
                 'Track applications from submission to final decision.'}</p>
             </div>
             <div className="row">
+              <button className="outline s-launch" onClick={() => navigate('studio')}><Blocks/>Workflow studio</button>
               <button className="outline icon" aria-label="Refresh applications" title="Refresh applications"
                 disabled={loading} onClick={reload}><RefreshCw/></button>
               <button className="primary" onClick={() => setSelected('new')}><Plus/>New application</button>

@@ -1,8 +1,16 @@
 # LoanDesk
 
-**A loan origination workbench built with React, Spring Boot, Flowable BPMN and PostgreSQL.**
+**A loan origination workbench built with React, Spring Boot, embedded Flowable 8 and PostgreSQL.**
 
-What changes when a borrower requests one extra taka? At BDT 500,000 a credit reviewer can approve a case. At BDT 500,001 the same action creates a second task for a branch manager. Open both cases, switch roles and watch the workflow take different routes.
+[**Open Workflow studio**](https://loandesk-tawsif113.vercel.app/#studio) · [Operations](https://loandesk-tawsif113.vercel.app/#operations) · [Studio guide and API](docs/studio.md)
+
+Design a **BPMN** approval process, select reviewers with a **DMN** decision table or run an investigation with parallel **CMMN** tasks. Publish a new version while a loan is open, then compare it with a second loan for the same amount. Operations highlights the active tasks on each diagram.
+
+## Two ways to explore LoanDesk
+
+**Studio and Operations** let you create and run new models. Start with **New decision table → Deploy v1**, then **New workflow → Deploy v1 → Run latest**. The workflow uses the table to assign its credit assessment. The [step-by-step example](docs/studio.md#compare-two-policies) changes the approval limit from BDT 500,000 to BDT 700,000.
+
+**Applications** uses a separate, prebuilt process with a correction loop. What changes when a borrower requests one extra taka? At BDT 500,000 a credit reviewer can approve a case. At BDT 500,001 the same action creates a second task for a branch manager. Open both cases, switch roles and watch the workflow take different routes.
 
 [**Try LoanDesk on Vercel**](https://loandesk-tawsif113.vercel.app/) · [Portfolio walkthrough](https://tawsif-portfolio.flaro-tech.com/#loandesk) · [Architecture](docs/architecture.md) · [REST examples](docs/api.md) · [Executable BPMN](backend/src/main/resources/processes/loan-origination.bpmn20.xml) · [Tests](#tests)
 
@@ -12,7 +20,7 @@ What changes when a borrower requests one extra taka? At BDT 500,000 a credit re
 
 [Open a private demo workspace](https://loandesk-tawsif113.vercel.app/) and select **Adnan Karim**. Add a note, approve the request and switch to the branch manager for a final decision. Click **Reset demo** to start over. The first action can take a few seconds while the Java service starts.
 
-The public demo keeps applications in the current browser tab through reloads. Each action sends just the amount, term and sequence of roles and commands to the Spring Boot service. Flowable evaluates that path in a temporary PostgreSQL transaction. Names, purposes and notes stay in the tab. Use fictional data only.
+In Applications, the public demo keeps cases in the current browser tab through reloads. Each action sends just the amount, term and sequence of roles and commands to the Spring Boot service. Flowable evaluates that path in a temporary PostgreSQL transaction. Names, purposes and notes stay in the tab. In Studio the service also receives model definitions including names, task labels and rules. References, notes and task answers stay in the tab. Closing or resetting the tab clears public versions and runs. Use fictional data only.
 
 For persistent cases, stable process IDs, concurrent reviewers and the full REST API, use the Docker Compose setup below. See [how the two modes work](docs/architecture.md#public-demo).
 
@@ -23,16 +31,19 @@ Install Docker with the Compose v2 plugin and run the following commands.
 ```sh
 git clone https://github.com/tawsif113/LoanDesk.git
 cd LoanDesk
+export STUDIO_ADMIN_KEY="$(openssl rand -hex 32)"
 docker compose up --build -d
 docker compose ps
 ```
+
+Keep the generated key in this shell. Enter it in **Administrator key** when publishing a local Studio version. You can inspect it privately with `printenv STUDIO_ADMIN_KEY`. Leaving the variable unset disables persistent publishing. The [Studio guide](docs/studio.md#local-persistence) covers shared storage, versioning and permissions.
 
 Open **[LoanDesk on localhost](http://127.0.0.1:5173)** once the frontend starts. The first build downloads Maven and npm dependencies. A new database gets 12 fictional cases in different stages. They are created by calling the workflow service, so the histories and task IDs are real.
 
 | Service | Local address | Role |
 | --- | --- | --- |
 | React 19, TypeScript, Vite | [127.0.0.1:5173](http://127.0.0.1:5173) | Nginx serves the UI and proxies requests under `/api` |
-| Java 21, Spring Boot 4, Flowable 8 | [127.0.0.1:8080/api/applications](http://127.0.0.1:8080/api/applications) | Validates commands, runs the BPMN process and returns case history |
+| Java 21, Spring Boot 4, Flowable 8 | [127.0.0.1:8080/api/applications](http://127.0.0.1:8080/api/applications) | Runs BPMN, DMN and CMMN, validates commands and returns history |
 | PostgreSQL 17 | `127.0.0.1:5433` | Stores application data, engine tables and a separate test database |
 
 **Demo use only.** Use fictitious information. The role picker simulates four users. Anyone with access to the API can supply the role header. Document checks and corrections are represented by notes. No document uploads, identity checks, credit scoring, payments or disbursements take place. The threshold is an illustrative rule.
@@ -94,7 +105,9 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The [browser test](frontend/e2e/workflow.test.mjs) creates one fictional case in the running demo, takes it through a return and both approval levels on mobile, then reopens the decision on desktop. The [Java tests](backend/src/test/java/com/tawsif/loandesk/LoanProcessTest.java) run the actual Flowable engine and PostgreSQL. They cover both sides of the limit, declines, permissions, stale tasks, retries, simultaneous submissions and decisions, HTTP validation and rollback.
+The [Studio browser test](frontend/e2e/studio.test.mjs) publishes a table, a workflow and a case plan. For a local run, export the same `STUDIO_ADMIN_KEY` used by Compose. This scenario skips local publishing if the variable is missing. It adds sample models and runs to the connected development workspace.
+
+The [original browser test](frontend/e2e/workflow.test.mjs) creates one fictional case in the running demo, takes it through a return and both approval levels on mobile, then reopens the decision on desktop. The [Java tests](backend/src/test/java/com/tawsif/loandesk/LoanProcessTest.java) run the actual Flowable engine and PostgreSQL. They cover both sides of the limit, declines, permissions, stale tasks, retries, simultaneous submissions and decisions, HTTP validation and rollback.
 
 To exercise the deployed demo in Chromium, run the following from `frontend` after installing the browser. The test uses fictional data in a fresh tab and verifies that a second visitor cannot see it.
 
@@ -122,6 +135,7 @@ Use Docker for PostgreSQL and start the two apps in separate terminals. The data
 docker compose up -d --wait db
 
 # Terminal 1 · JDK 21 and Maven 3.9
+export STUDIO_ADMIN_KEY="$(openssl rand -hex 32)"
 cd backend
 mvn test
 mvn spring-boot:run

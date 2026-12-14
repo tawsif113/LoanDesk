@@ -2,6 +2,8 @@
 
 [Overview](../README.md) · [Process and data model](architecture.md) · [Request and response types](../backend/src/main/java/com/tawsif/loandesk/ApplicationApi.java)
 
+For model deployment, trial evaluation and instance management see the [Studio API](studio.md#api-reference).
+
 These endpoints are available in the local Compose version. The [public demo](architecture.md#public-demo) keeps visitor data separate and disables the shared application routes.
 
 The base URL is `http://127.0.0.1:8080/api/applications`. Commands use JSON and a demo role in `X-Demo-Role`. Reads are open in this local sandbox. Never provide real applicant information.

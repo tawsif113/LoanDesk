@@ -43,6 +43,10 @@ class ShowcaseApiTest {
     @Test
     void sharedDataIsUnavailableAndInvalidPathsAreRejected(@Autowired WebApplicationContext context) throws Exception {
         var web = MockMvcBuilders.webAppContextSetup(context).build();
+        web.perform(get("/api/studio/models")).andExpect(status().isNotFound());
+        web.perform(get("/api/studio/runs")).andExpect(status().isNotFound());
+        web.perform(post("/api/studio/models").contentType("application/json").content("{}"))
+            .andExpect(status().isNotFound());
         web.perform(get("/api/applications")).andExpect(status().isNotFound());
         web.perform(post("/api/showcase").contentType("application/json")
             .content("""

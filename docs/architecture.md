@@ -2,6 +2,8 @@
 
 [Project overview](../README.md) · [API walkthrough](api.md) · [BPMN definition](../backend/src/main/resources/processes/loan-origination.bpmn20.xml)
 
+This page covers the built-in origination process under **Applications**. The [Studio architecture](studio.md#what-happens-on-deployment) covers runtime deployment, three embedded engines, version selection and parallel case tasks in **Operations**.
+
 The workbench gives a loan officer, a document analyst, a credit reviewer and a branch manager a shared case record. The essential constraint is that one case can have only one active human task. An earlier screen may display a valid decision long after someone else has completed that task.
 
 ## Public demo
@@ -115,6 +117,6 @@ FROM loan_event WHERE loan_id = 1012 ORDER BY id;
 ## Operating assumptions and changes
 
 - **Single engine and one active task.** Parallel tasks, timers and message waits would require a different projection. Direct engine mutations bypass the business log. Route all commands through the service.
-- **Model evolution.** Spring Boot deploys the BPMN file on startup. An existing instance remains associated with its deployed definition. When adding a task, update the allowed actions, schema constraints, UI mapping, sample paths and tests together. Plan an explicit migration for in-flight cases. Changing the threshold also requires updated UI hints and boundary tests.
+- **Built-in model evolution.** Spring Boot deploys the BPMN file on startup. An existing instance remains associated with its deployed definition. When adding a task, update the allowed actions, schema constraints, UI mapping, sample paths and tests together. Plan an explicit migration for in-flight cases. Changing the threshold also requires updated UI hints and boundary tests.
 - **Local scale.** The demo uses one backend, an empty-database seed check, startup schema creation and an unpaginated queue. A larger deployment needs coordinated migrations, server-side pagination, a deployment strategy for model versions and operational monitoring.
 - **Security and privacy.** The demo role is a caller-supplied header. Before any real use, replace it with authenticated identities, check permissions for every read and write, enforce separation of duties by identity, and design access controls and retention for sensitive data. Keep credentials out of source control and use least-privilege database users. The included fictional policy is for demonstrating routing only.

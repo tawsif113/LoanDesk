@@ -42,6 +42,8 @@ async function evaluate(amount: number, months: number, steps: Step[]): Promise<
 
 export function resetShowcase() {
   sessionStorage.removeItem(key)
+  sessionStorage.removeItem('loandesk:studio:2')
+  sessionStorage.removeItem('loandesk:studio:2:draft')
   location.reload()
 }
 

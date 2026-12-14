@@ -24,6 +24,7 @@ services:
       DB_USER: loandesk
       DB_PASSWORD: ${DB_PASSWORD:-loandesk_demo}
       DEMO_SEED: ${DEMO_SEED:-true}
+      STUDIO_ADMIN_KEY: ${STUDIO_ADMIN_KEY:-}
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:

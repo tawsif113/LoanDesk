@@ -24,3 +24,20 @@ CREATE TABLE IF NOT EXISTS loan_event (
     occurred_at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
 CREATE INDEX IF NOT EXISTS events_by_loan ON loan_event(loan_id, id);
+
+-- Versioned studio releases and snapshots are separate from the original loan queue.
+CREATE TABLE IF NOT EXISTS studio_definition (
+    model_key varchar(36) NOT NULL,
+    revision integer NOT NULL CHECK (revision > 0),
+    payload text NOT NULL,
+    released_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    PRIMARY KEY (model_key, revision)
+);
+CREATE TABLE IF NOT EXISTS studio_run (
+    id varchar(36) PRIMARY KEY,
+    model_key varchar(36) NOT NULL,
+    revision integer NOT NULL,
+    payload text NOT NULL,
+    updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    FOREIGN KEY (model_key,revision) REFERENCES studio_definition(model_key,revision)
+);
